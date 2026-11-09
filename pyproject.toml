@@ -23,12 +23,16 @@ classifiers = [
 ]
 
 dynamic = ["dependencies", "version"]
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE*"]
 
 [project.optional-dependencies]
 dev = ["pytest~=8.4"]
-
-license-files = ["LICENSE*"]
-license = "AGPL-3.0-or-later"
+docs = [
+    "sphinx~=8.2",
+    "sphinx-rtd-theme~=3.0",
+    "myst-parser~=4.0",
+]
 
 [project.urls]
 "Homepage" = "https://github.com/stjume/minecraft-python"
