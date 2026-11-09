@@ -1,7 +1,7 @@
 
 # st_minecraft
 
-(Eine deutsche Version dieser README ist in der Datei [README_DE.md](README_DE.md) verfügbar. Beachten Sie, dass die englische Version die _Hauptversion_ ist. Die deutsche Version _könnte_ veraltet sein.)
+(Eine deutsche Version dieser README ist in der Datei [README_DE.md](https://github.com/stjume/minecraft-python/tree/main/README_DE.md) verfügbar. Beachten Sie, dass die englische Version die _Hauptversion_ ist. Die deutsche Version _könnte_ veraltet sein.)
 
 <img width="720" height="480" alt="2026-09-12_22-04-55_3" src="https://github.com/user-attachments/assets/50bd8ea1-d7ba-4417-b71f-a8f1a01e6f4d" />
 
@@ -96,7 +96,7 @@ You can find available versions here: https://pypi.org/project/st-minecraft/
 
 ### Quickstart (copy & paste)
 
-Examples of how to use the library can be found in [demo/](demo/).
+Examples of how to use the library can be found in [demo/](https://github.com/stjume/minecraft-python/tree/main/demo).
 
 ### How the Library is Structured
 

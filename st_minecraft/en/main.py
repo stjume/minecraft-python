@@ -36,7 +36,7 @@ def set_block(
         x (float): X coordinate for the block
         y (float): Y coordinate for the block
         z (float): Z coordinate for the block
-        block_type (MaterialCollection or Material): Block as an element from MaterialCollection, e.g. MaterialCollection.Melone
+        block_type: Block as an element from MaterialCollection, e.g. MaterialCollection.Melone
         dimension (Dimension): dimension to look for the block (default.: Dimension.World)
     """
     if isinstance(block_type, Material):

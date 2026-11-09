@@ -88,7 +88,7 @@ python3 -m pip install .
 
 ### Quickstart (kopieren & einfügen)
 
-Beispiele, wie du die Library benutzt findest du in [demo/](demo/).
+Beispiele, wie du die Library benutzt findest du in [demo/](https://github.com/stjume/minecraft-python/tree/main/demo).
 
 
 ### So ist die Bibliothek aufgebaut
