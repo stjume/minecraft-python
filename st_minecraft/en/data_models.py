@@ -453,11 +453,7 @@ class Message(BaseModel):
 
         # we can skip check for sender name
         #  they're just different identifier for the same player
-        return (
-            self.text == other.text
-            and self.sender_id == other.sender_id
-            and self.time_when_sent == other.time_when_sent
-        )
+        return super().__eq__(other)
 
     @staticmethod
     def from_unformatted_string(data: str):
