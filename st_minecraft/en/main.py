@@ -3,6 +3,7 @@
 from typing import Literal
 from typing import cast
 
+from st_minecraft import version
 from st_minecraft.core.core import ARG_SEPARATOR
 from st_minecraft.core.core import _build_command
 from st_minecraft.core.core import _bytes_to_text
@@ -200,7 +201,10 @@ def get_player(*, index: int | None = None, name: str | None = None) -> Player:
     try:
         player = Player.from_raw_data(data)
     except ValueError as e:
-        raise ValueError(f"Received player data incomplete: {_bytes_to_text(data)}") from e
+        raise ValueError(
+            f"Received player data incompatible: `{_bytes_to_text(data)}`. "
+            f"This is most likely a missmatch in plugin and library version. This library is version {version}."
+        ) from e
     return player
 
 
