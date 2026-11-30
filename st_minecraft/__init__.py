@@ -14,8 +14,8 @@ class VersionInfo(NamedTuple):
     releaselevel: Literal["alpha", "beta", "candidate", "final"]
     serial: int
 
-    def __str__(self):
-        return f"{self.major}.{self.minor}.{self.micro}-{self.releaselevel}-{self.serial}"
+    def for_endusers(self) -> str:
+        return f"{self.major}.{self.minor}.{self.micro}"
 
 
 __version__ = "1.3.0"
