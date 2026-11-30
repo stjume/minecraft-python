@@ -249,7 +249,7 @@ class Entity(BaseModel):
             return self.typ == other
 
         if not isinstance(other, type(self)):
-            return False
+            raise False
 
         return self.id == other.id
 
