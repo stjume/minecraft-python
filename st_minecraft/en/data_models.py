@@ -57,6 +57,8 @@ class Material(BaseModel):
 
     type: MaterialCollection | None
     """ Block type """
+    raw_type: str
+    """ Name that is used during communication with plugin """
     x: float | None = None
     y: float | None = None
     z: float | None = None
@@ -79,7 +81,7 @@ class Material(BaseModel):
         return _coords_to_int(self.coords)
 
     def __repr__(self):
-        return f"Block(type={self.type}, x={self.x}, y={self.y}, z={self.z}, dimension={self.dimension})"
+        return f"Block(type={self.type}, x={self.x}, y={self.y}, z={self.z}, dimension={self.dimension}, raw_type={self.raw_type})"
 
     def __eq__(self, other):
         # einfachen vergleich mit typ erlauben
@@ -100,11 +102,13 @@ class Material(BaseModel):
 
         _type_enum = Material._validate_material(_type)
 
-        return Material(type=_type_enum, x=int(x), y=int(y), z=int(z), dimension=_to_enum(Dimension, dim))
+        return Material(
+            type=_type_enum, raw_type=_type, x=int(x), y=int(y), z=int(z), dimension=_to_enum(Dimension, dim)
+        )
 
     @staticmethod
     def from_string(
-        type: str | None,
+        type: str,
         x: float | None = None,
         y: float | None = None,
         z: float | None = None,
@@ -112,7 +116,7 @@ class Material(BaseModel):
     ) -> Optional["Material"]:
 
         _type_enum = Material._validate_material(type)
-        return Material(type=_type_enum, x=x, y=y, z=z, dimension=_to_enum(Dimension, dimension))
+        return Material(type=_type_enum, raw_type=type, x=x, y=y, z=z, dimension=_to_enum(Dimension, dimension))
 
     @staticmethod
     def _validate_material(m: str):
@@ -129,6 +133,8 @@ class Entity(BaseModel):
 
     type: EntityCollection | None
     """ Type of the entity """
+    raw_type: str
+    """ Name that is used during communication with plugin """
     id: str | None = None
     """ Unique ID for this entity """
     name: str | None = None
@@ -178,8 +184,9 @@ class Entity(BaseModel):
             f"dimension={self.dimension}, "
             f"health={self.health}, "
             f"ai={self.ai}, "
-            f"id={self.id}"
-            f")"
+            f"id={self.id}, ",
+            f"raw_type={self.raw_type}",
+            f")",
         )
 
     @staticmethod
@@ -199,6 +206,7 @@ class Entity(BaseModel):
         return Entity(
             id=_id,
             type=_type,
+            raw_type=type,
             name=name if name != "null" else None,
             x=_to_float(x),
             y=_to_float(y),
