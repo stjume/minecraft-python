@@ -286,13 +286,17 @@ class Player(BaseModel):
             held_item_data,
         ) = split
 
+        dim = _to_enum(Dimension, dimension)
+        # can only happen when we get a new dimension (:
+        assert dim is not None, f"{dimension} is None, this is not allowed"
+
         return Player(
             id=int(_id),
             name=name,
             x=_to_float(x),
             y=_to_float(y),
             z=_to_float(z),
-            dimension=_to_enum(Dimension, dimension),
+            dimension=dim,
             rotation=int(rot),
             looking_at_block=Material.from_api_format(looking_at_block),
             looking_at_entity=Entity.from_api_format(looking_at_entity, separator=ARG_SEPARATOR_SECOND_LEVEL),
