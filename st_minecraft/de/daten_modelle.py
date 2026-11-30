@@ -116,7 +116,7 @@ class Material(BaseModel):
 class Entity(BaseModel):
     """Modelliert ein Entity. Viele der Informationen können leer (None) sein"""
 
-    typ: EntitySammlung
+    typ: EntitySammlung | None
     """ Typ des Entity's """
     id: str | None = None
     """ Einzigartige ID für dieses Entity """
@@ -171,7 +171,7 @@ class Entity(BaseModel):
         )
 
     @staticmethod
-    def von_string(typ: str):
+    def von_string(typ: str | None):
         # TODO: brauchen wir das? falls nein können wir die default-Nones entfernen
         return Entity(typ=_to_enum(EntitySammlung, typ))
 
@@ -321,7 +321,7 @@ class Spieler(BaseModel):
 class Item(BaseModel):
     """Modelliert ein Item"""
 
-    typ: MaterialSammlung
+    typ: MaterialSammlung | None
     anzeige_name: str | None
 
     def __repr__(self):

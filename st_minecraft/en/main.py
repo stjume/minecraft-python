@@ -203,7 +203,7 @@ def get_player(*, index: int | None = None, name: str | None = None) -> Player:
     except ValueError as e:
         raise ValueError(
             f"Received player data incompatible: `{_bytes_to_text(data)}`. "
-            f"This is most likely a missmatch in plugin and library version. This library is version `{version}`."
+            f"This is most likely a missmatch in plugin and library version. This library is version `{version.for_endusers()}`."
         ) from e
     return player
 
