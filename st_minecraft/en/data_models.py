@@ -190,9 +190,12 @@ class Entity(BaseModel):
     @staticmethod
     def from_api_format(s: str, separator=ARG_SEPARATOR):
         _id, type, name, x, y, z, dimension, health, ai = s.split(separator)
-        _type = _to_enum(EntityCollection, type)
-        if _type is None:
+
+        # we check this before type conversion because type conversion would do warning on failed conversion
+        if type == "":
             return None
+
+        _type = _to_enum(EntityCollection, type)
         return Entity(
             id=_id,
             type=_type,
