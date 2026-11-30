@@ -14,6 +14,8 @@ from typing import Optional
 from typing import Type
 from typing import TypeVar
 
+from st_minecraft import latest_supported_minecraft_version
+
 # Global variable for the connection
 connection: Optional[socket.socket] = None
 
@@ -219,11 +221,14 @@ def _to_enum(enum: Type[E], value: Any) -> Optional[E]:
         return v
 
     if SHOW_WARNINGS:
+        n = 60
         print(
+            f"{'-' * n}\n"
             f"WARNING: Can't resolve '{value}'  for collection '{enum}', "
-            f"this is most likely because the element was recently added and is not yet in the collection.\n"
-            f"Defaulting to value 'None'\n"
-            f"You can supress such warnings using 'st_minecraft.show_warnings(False)'"
+            f"this is most likely because the element is from a minecraft version newer than {latest_supported_minecraft_version.for_endusers()}.\n"
+            f"Defaulting to value `None`-type\n"
+            f"You can supress such warnings using 'st_minecraft.show_warnings(False)'\n"
+            f"{'-' * n}"
         )
     return None
 
