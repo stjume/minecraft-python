@@ -104,7 +104,7 @@ class Material(BaseModel):
 
     @staticmethod
     def from_string(
-        type: str,
+        type: str | None,
         x: float | None = None,
         y: float | None = None,
         z: float | None = None,
@@ -127,7 +127,7 @@ class Material(BaseModel):
 class Entity(BaseModel):
     """Models an entity. Many of the information can be empty (None)"""
 
-    type: EntityCollection
+    type: EntityCollection | None
     """ Type of the entity """
     id: str | None = None
     """ Unique ID for this entity """
@@ -183,7 +183,7 @@ class Entity(BaseModel):
         )
 
     @staticmethod
-    def from_string(type: str):
+    def from_string(type: str | None):
         # TODO: do we need this? if not we can remove the default Nones
         return Entity(type=_to_enum(EntityCollection, type))
 
@@ -322,7 +322,7 @@ class Player(BaseModel):
 class Item(BaseModel):
     """Models an item"""
 
-    type: MaterialCollection
+    type: MaterialCollection | None
     display_name: str | None
 
     @staticmethod
