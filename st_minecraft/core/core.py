@@ -226,7 +226,7 @@ def _to_enum(enum: Type[E], value: Any) -> Optional[E]:
             f"{'-' * n}\n"
             f"WARNING: Can't resolve '{value}'  for collection '{enum}', "
             f"this is most likely because the element is from a minecraft version newer than {latest_supported_minecraft_version.for_endusers()}.\n"
-            f"Defaulting to value `None`-type\n"
+            f"Defaulting to value `None` for `.type`, you can use `.raw_type` to still access the type.\n"
             f"You can supress such warnings using 'st_minecraft.show_warnings(False)'\n"
             f"{'-' * n}"
         )
