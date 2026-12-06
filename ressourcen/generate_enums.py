@@ -286,3 +286,5 @@ def generate() -> None:
 
 if __name__ == "__main__":
     generate()
+    print()
+    print("MAKE SURE TO UPDATE THE LATEST SUPPORTED VERSION IN st_minecraft.__init__.py")
