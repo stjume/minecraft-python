@@ -12,6 +12,7 @@ Run with: pytest demo/test_comparisons.py
 
 from datetime import datetime
 from enum import Enum
+from typing import Callable
 from typing import Protocol
 
 import pytest
@@ -49,6 +50,11 @@ NOT_COMPARABLE_OR_STRING: list[object] = [*NOT_COMPARABLE, "Stein"]
 def raw_type_of(member: Enum | None) -> str:
     """Name the plugin would have sent for the given member"""
     return UNKNOWN_RAW_TYPE if member is None else member.value
+
+
+def raw_type_of_model(model: BaseModel) -> str:
+    """Raw type of an english or german model"""
+    return model.raw_type if isinstance(model, en.Entity) else model.roh_typ
 
 
 # --------------------------------------------------------------------------------------------------
@@ -91,7 +97,7 @@ class Variant(Protocol):
 
     def entity(
         self,
-        species: Enum,
+        species: Enum | None,
         entity_id: str | None = ENTITY_ID,
         name: str | None = None,
         x: float | None = None,
@@ -148,7 +154,7 @@ class English:
 
     def entity(
         self,
-        species: Enum,
+        species: Enum | None,
         entity_id: str | None = ENTITY_ID,
         name: str | None = None,
         x: float | None = None,
@@ -232,7 +238,7 @@ class German:
 
     def entity(
         self,
-        species: Enum,
+        species: Enum | None,
         entity_id: str | None = ENTITY_ID,
         name: str | None = None,
         x: float | None = None,
@@ -535,6 +541,32 @@ class TestEntity:
     @pytest.mark.parametrize("other", NOT_COMPARABLE_OR_STRING)
     def test_not_comparable_values(self, lang: Variant, other: object) -> None:
         assert_not_equal(lang.entity(lang.pig), other)
+
+    def test_unknown_species_with_same_id(self, lang: Variant) -> None:
+        """An entity the library does not know is still identified by its id"""
+        assert_equal(lang.entity(None), lang.entity(None))
+
+
+# --------------------------------------------------------------------------------------------------
+# string constructors
+# --------------------------------------------------------------------------------------------------
+
+
+class TestFromString:
+    """The string constructors keep the raw type, also for types the library does not know"""
+
+    @pytest.mark.parametrize("constructor", [en.Entity.from_string, de.Entity.von_string])
+    def test_known_entity(self, constructor: Callable[[str], BaseModel]) -> None:
+        entity = constructor("PIG")
+
+        assert entity == EntityCollection.Pig
+        assert raw_type_of_model(entity) == "PIG"
+
+    @pytest.mark.parametrize("constructor", [en.Entity.from_string, de.Entity.von_string])
+    def test_unknown_entity(self, constructor: Callable[[str], BaseModel]) -> None:
+        entity = constructor(UNKNOWN_RAW_TYPE)
+
+        assert raw_type_of_model(entity) == UNKNOWN_RAW_TYPE
 
 
 # --------------------------------------------------------------------------------------------------

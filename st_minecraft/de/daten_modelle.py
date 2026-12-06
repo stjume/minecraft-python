@@ -164,9 +164,9 @@ class Entity(BaseModel):
         )
 
     @staticmethod
-    def von_string(typ: str | None):
+    def von_string(typ: str):
         # TODO: brauchen wir das? falls nein können wir die default-Nones entfernen
-        return Entity(typ=_to_enum(EntitySammlung, typ))
+        return Entity(typ=_to_enum(EntitySammlung, typ), roh_typ=typ)
 
     @staticmethod
     def von_englisch(e: _EntityEN | None) -> Optional["Entity"]:
@@ -174,7 +174,7 @@ class Entity(BaseModel):
             return None
 
         return Entity(
-            typ=EntitySammlung.von_englisch(e.type),
+            typ=EntitySammlung.von_englisch(e.type) if e.type is not None else None,
             roh_typ=e.raw_type,
             id=e.id,
             name=e.name,
@@ -188,7 +188,7 @@ class Entity(BaseModel):
 
     def zu_englisch(self) -> _EntityEN:
         return _EntityEN(
-            type=self.typ.zu_englisch(),
+            type=self.typ.zu_englisch() if self.typ is not None else None,
             raw_type=self.roh_typ,
             id=self.id,
             name=self.name,

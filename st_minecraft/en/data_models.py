@@ -196,9 +196,9 @@ class Entity(BaseModel):
         )
 
     @staticmethod
-    def from_string(type: str | None):
+    def from_string(type: str):
         # TODO: do we need this? if not we can remove the default Nones
-        return Entity(type=_to_enum(EntityCollection, type))
+        return Entity(type=_to_enum(EntityCollection, type), raw_type=type)
 
     @staticmethod
     def from_api_format(s: str, separator=ARG_SEPARATOR):
