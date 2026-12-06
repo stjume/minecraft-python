@@ -188,6 +188,9 @@ def get_player(*, index: int | None = None, name: str | None = None) -> Player:
             f"You can't provide name and index at the same time to get_player(), please choose what to set"
         )
 
+    # for error message only
+    fetch_value: int | str
+
     # if both is None, the default is get by index=0)
     if index is None and name is None:
         index = 0
@@ -195,10 +198,12 @@ def get_player(*, index: int | None = None, name: str | None = None) -> Player:
     # now that we got both edge cases out of the way
     # and index is definitely set, we can decide what actually to do
     if name is not None:
+        fetch_value = name
         command = _build_command("getPlayerByName", name)
 
     # okay, we go by index
     else:
+        fetch_value = index
         command = _build_command("getPlayer", index)
 
     with CONNECTION_LOCK:
@@ -207,8 +212,14 @@ def get_player(*, index: int | None = None, name: str | None = None) -> Player:
     try:
         player = Player.from_raw_data(data)
     except ValueError as e:
+        msg = _build_command(data)
+
+        # TODO: make extra exception type some day
+        if "player_not_found" in msg:
+            raise ValueError(f"Server can't identify player with value `{repr(fetch_value)}`")
+
         raise ValueError(
-            f"Received player data incompatible, server response: `{_bytes_to_text(data)}`. "
+            f"Received player data incompatible, server response: `{msg}`. "
             f"This is most likely a missmatch in plugin and library version. This library is version `{version.for_endusers()}`."
         ) from e
     return player
