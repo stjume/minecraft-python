@@ -86,6 +86,7 @@ class Variant(Protocol):
         y: float = 0.0,
         z: float = 0.0,
         dimension: Dimension = Dimension.World,
+        raw_type: str | None = None,
     ) -> BaseModel: ...
 
     def entity(
@@ -139,8 +140,11 @@ class English:
         y: float = 0.0,
         z: float = 0.0,
         dimension: Dimension = Dimension.World,
+        raw_type: str | None = None,
     ) -> BaseModel:
-        return en.Material(type=material, raw_type=raw_type_of(material), x=x, y=y, z=z, dimension=dimension)
+        return en.Material(
+            type=material, raw_type=raw_type or raw_type_of(material), x=x, y=y, z=z, dimension=dimension
+        )
 
     def entity(
         self,
@@ -222,8 +226,9 @@ class German:
         y: float = 0.0,
         z: float = 0.0,
         dimension: Dimension = Dimension.World,
+        raw_type: str | None = None,
     ) -> BaseModel:
-        return de.Material(typ=material, roh_typ=raw_type_of(material), x=x, y=y, z=z, dimension=dimension)
+        return de.Material(typ=material, roh_typ=raw_type or raw_type_of(material), x=x, y=y, z=z, dimension=dimension)
 
     def entity(
         self,
@@ -432,7 +437,7 @@ class TestInventoryContains:
 
 class TestMaterial:
     """
-    A block is identified by its material, its position and its dimension.
+    A block is identified by its material, its raw type, its position and its dimension.
 
     Positions are compared as whole blocks, because a block occupies a whole coordinate.
     """
@@ -471,6 +476,13 @@ class TestMaterial:
 
     def test_unknown_material_against_known_one(self, lang: Variant) -> None:
         assert_not_equal(lang.block(None, x=1.0), lang.block(lang.stone, x=1.0))
+
+    def test_unknown_materials_with_different_raw_type(self, lang: Variant) -> None:
+        """Two blocks the library does not know are still told apart by the name the plugin sent"""
+        assert_not_equal(
+            lang.block(None, x=1.0, raw_type="GLOW_LICHEN"),
+            lang.block(None, x=1.0, raw_type="SCULK"),
+        )
 
     @pytest.mark.parametrize("other", NOT_COMPARABLE_OR_STRING)
     def test_not_comparable_values(self, lang: Variant, other: object) -> None:

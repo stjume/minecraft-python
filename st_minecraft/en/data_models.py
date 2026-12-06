@@ -91,7 +91,13 @@ class Material(BaseModel):
         if not isinstance(other, type(self)):
             return False
 
-        return self.type == other.type and self.coords_int == other.coords_int and self.dimension == other.dimension
+        # raw_type tells unknown blocks (type None) apart
+        return (
+            self.type == other.type
+            and self.raw_type == other.raw_type
+            and self.coords_int == other.coords_int
+            and self.dimension == other.dimension
+        )
 
     @staticmethod
     def from_api_format(s: str):
@@ -468,7 +474,11 @@ class Message(BaseModel):
 
         # we can skip check for sender name
         #  they're just different identifier for the same player
-        return super().__eq__(other)
+        return (
+            self.text == other.text
+            and self.sender_id == other.sender_id
+            and self.time_when_sent == other.time_when_sent
+        )
 
     @staticmethod
     def from_unformatted_string(data: str):
