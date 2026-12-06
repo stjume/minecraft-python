@@ -46,6 +46,8 @@ class Material(BaseModel):
 
     typ: MaterialSammlung | None
     """ Block Typ """
+    roh_typ: str
+    """ Name der in der plugin Kommunikation genutzt wird """
     x: float | None = None
     y: float | None = None
     z: float | None = None
@@ -68,7 +70,7 @@ class Material(BaseModel):
         return _coords_to_int(self.coords)
 
     def __repr__(self):
-        return f"Block(typ={self.typ}, x={self.x}, y={self.y}, z={self.z}, dimension={self.dimension})"
+        return f"Block(typ={self.typ}, x={self.x}, y={self.y}, z={self.z}, dimension={self.dimension}, roh_typ={self.roh_typ})"
 
     def __eq__(self, other):
         """
@@ -86,6 +88,7 @@ class Material(BaseModel):
 
         return Material(
             typ=MaterialSammlung.von_englisch(m.type) if m.type is not None else None,
+            roh_typ=m.raw_type,
             x=m.x,
             y=m.y,
             z=m.z,
@@ -95,6 +98,7 @@ class Material(BaseModel):
     def zu_englisch(self) -> _MaterialEN:
         return _MaterialEN(
             type=self.typ.zu_englisch() if self.typ is not None else None,
+            raw_type=self.roh_typ,
             x=self.x,
             y=self.y,
             z=self.z,
@@ -105,8 +109,10 @@ class Material(BaseModel):
 class Entity(BaseModel):
     """Modelliert ein Entity. Viele der Informationen können leer (None) sein"""
 
-    typ: EntitySammlung
+    typ: EntitySammlung | None
     """ Typ des Entity's """
+    roh_typ: str
+    """ Name der in der plugin Kommunikation genutzt wird """
     id: str | None = None
     """ Einzigartige ID für dieses Entity """
     name: str | None = None
@@ -153,11 +159,12 @@ class Entity(BaseModel):
             f"leben={self.leben}, "
             f"ai={self.ai}, "
             f"id={self.id}, "
+            f"roh_typ={self.roh_typ}"
             ")"
         )
 
     @staticmethod
-    def von_string(typ: str):
+    def von_string(typ: str | None):
         # TODO: brauchen wir das? falls nein können wir die default-Nones entfernen
         return Entity(typ=_to_enum(EntitySammlung, typ))
 
@@ -168,6 +175,7 @@ class Entity(BaseModel):
 
         return Entity(
             typ=EntitySammlung.von_englisch(e.type),
+            roh_typ=e.raw_type,
             id=e.id,
             name=e.name,
             x=e.x,
@@ -181,6 +189,7 @@ class Entity(BaseModel):
     def zu_englisch(self) -> _EntityEN:
         return _EntityEN(
             type=self.typ.zu_englisch(),
+            raw_type=self.roh_typ,
             id=self.id,
             name=self.name,
             x=self.x,
@@ -316,7 +325,7 @@ class Spieler(BaseModel):
 class Item(BaseModel):
     """Modelliert ein Item"""
 
-    typ: MaterialSammlung
+    typ: MaterialSammlung | None
     anzeige_name: str | None
 
     def __repr__(self):
