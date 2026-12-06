@@ -115,12 +115,15 @@ _BEI_THREAD_TOD_ZU_ENGLISCH: dict[str, Literal["exit_program", "stop_thread", "r
 
 def starte_für_alle_spieler(
     spiel: Callable[[Spieler, int], None],
-    bei_thread_tod: Literal["programm_beenden", "thread_beenden", "thread_neustarten"] = "thread_beenden",
+    bei_thread_tod: Literal["programm_beenden", "thread_beenden", "thread_neustarten"] = "thread_neustarten",
     neustart_verzögerung: float = 1,
+    neue_spieler_starten: bool = True,
+    prüf_intervall: float = 1,
 ) -> None:
     """
-    Führe eine Funktion einmal pro Spieler:in aus, die beim Aufruf online ist, jeweils in einem eigenen (Daemon-)Thread.
-    Blockiert, bis alle Threads beendet sind. [AI generated]
+    Führe eine Funktion einmal pro Spieler:in aus, die online ist, jeweils in einem eigenen (Daemon-)Thread.
+    Der Haupt-Thread behält alle Threads im Blick und prüft regelmäßig, ob neue Spieler:innen beigetreten sind.
+    Blockiert, bis alle Threads beendet sind, bzw. für immer, wenn neue_spieler_starten True ist. [AI generated]
 
     Args:
         spiel: Funktion, die pro Spieler:in ausgeführt wird, aufgerufen als spiel(spieler, spieler_index)
@@ -130,11 +133,16 @@ def starte_für_alle_spieler(
             "thread_neustarten": Der Fehler wird ausgegeben und die Funktion nach neustart_verzögerung Sekunden neu
                 gestartet. Ist die Spieler:in nicht mehr online, endet der Thread stattdessen.
         neustart_verzögerung: Sekunden, die vor einem Neustart gewartet werden (Standard: 1)
+        neue_spieler_starten: Startet einen Thread für jede Spieler:in, die später beitritt, auch für Spieler:innen,
+            die erneut beitreten, nachdem ihr Thread beendet wurde (Standard: True)
+        prüf_intervall: Sekunden zwischen zwei Prüfungen auf neue Spieler:innen (Standard: 1)
     """
     __st_minecraft_en_utils.start_for_all_players(
         lambda player, index: spiel(Spieler.von_englisch(player), index),
         on_thread_death=_BEI_THREAD_TOD_ZU_ENGLISCH[bei_thread_tod],
         restart_delay=neustart_verzögerung,
+        start_for_new_players=neue_spieler_starten,
+        check_interval=prüf_intervall,
     )
 
 
