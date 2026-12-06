@@ -196,7 +196,15 @@ spieler_looks_at = mc.hole_spieler()
 
 assert spieler_looks_at.schaut_auf_entity == e
 
-assert spieler_looks_at.schaut_auf_block == schaut_auf_block
+assert spieler_looks_at.schaut_auf_entity.roh_typ == e.roh_typ
+
+# TODO: fix this issue by spawning 3x3 field instead of single block
+assert (
+    spieler_looks_at.schaut_auf_block == schaut_auf_block
+), "This must NOT mean that the comparison is broken, make sure the player is not slightly misaligned~"
+
+
+assert spieler_looks_at.schaut_auf_block.roh_typ == schaut_auf_block.value
 
 mc.entity_leben_setzen(e, 0)
 mc.setze_block(spieler.x, spieler.y + 1, spieler.z + 3, MaterialSammlung.Luft)
