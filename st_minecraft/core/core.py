@@ -7,6 +7,7 @@ import math
 import os
 import socket
 from enum import Enum
+from threading import RLock
 from typing import Any
 from typing import Iterable
 from typing import Literal
@@ -18,6 +19,8 @@ from st_minecraft import latest_supported_minecraft_version
 
 # Global variable for the connection
 connection: Optional[socket.socket] = None
+# to be locked when a send-receive combo is executed
+CONNECTION_LOCK = RLock()
 
 # Global variable to know if warnings shall be shown
 SHOW_WARNINGS: bool = True

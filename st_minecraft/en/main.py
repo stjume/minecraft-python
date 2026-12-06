@@ -5,6 +5,7 @@ from typing import cast
 
 from st_minecraft import version
 from st_minecraft.core.core import ARG_SEPARATOR
+from st_minecraft.core.core import CONNECTION_LOCK
 from st_minecraft.core.core import _build_command
 from st_minecraft.core.core import _bytes_to_text
 from st_minecraft.core.core import _receive
@@ -45,7 +46,8 @@ def set_block(
         assert block_type is not None
 
     command = _build_command("setBlock", x, y, z, dimension.value, block_type.value)
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
 
 
 def get_block(x: float, y: float, z: float, dimension: Dimension = Dimension.World) -> Material:
@@ -64,8 +66,9 @@ def get_block(x: float, y: float, z: float, dimension: Dimension = Dimension.Wor
         The block at the coordinate as data type `Material`
     """
     command = _build_command("getBlock", x, y, z, dimension.value)
-    _send_command(command)
-    data = _receive()
+    with CONNECTION_LOCK:
+        _send_command(command)
+        data = _receive()
     block = Material.from_string(
         x=x, y=y, z=z, dimension=cast(dimensionT, dimension.value), type=_bytes_to_text(data).upper()
     )
@@ -81,8 +84,9 @@ def get_entity(entity: Entity) -> Entity:
 
     """
     command = _build_command("getEntity", entity.id)
-    _send_command(command)
-    data = _receive()
+    with CONNECTION_LOCK:
+        _send_command(command)
+        data = _receive()
     entity = Entity.from_api_format(_bytes_to_text(data))
     return entity
 
@@ -131,9 +135,10 @@ def get_all_player_names() -> list[str]:
     Returns: List of all players currently on the server
     """
     command = _build_command("getAllPlayers")
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
 
-    data = _receive()
+        data = _receive()
     assert data is not None, "Didn't get any data from getAllPlayers"
 
     data_str = _bytes_to_text(data)
@@ -183,6 +188,9 @@ def get_player(*, index: int | None = None, name: str | None = None) -> Player:
             f"You can't provide name and index at the same time to get_player(), please choose what to set"
         )
 
+    # for error message only
+    fetch_value: int | str
+
     # if both is None, the default is get by index=0)
     if index is None and name is None:
         index = 0
@@ -190,19 +198,28 @@ def get_player(*, index: int | None = None, name: str | None = None) -> Player:
     # now that we got both edge cases out of the way
     # and index is definitely set, we can decide what actually to do
     if name is not None:
+        fetch_value = name
         command = _build_command("getPlayerByName", name)
 
     # okay, we go by index
     else:
+        fetch_value = index
         command = _build_command("getPlayer", index)
 
-    _send_command(command)
-    data = _receive()
+    with CONNECTION_LOCK:
+        _send_command(command)
+        data = _receive()
     try:
         player = Player.from_raw_data(data)
     except ValueError as e:
+        msg = _build_command(data)
+
+        # TODO: make extra exception type some day
+        if "player_not_found" in msg:
+            raise ValueError(f"Server can't identify player with value `{repr(fetch_value)}`")
+
         raise ValueError(
-            f"Received player data incompatible: `{_bytes_to_text(data)}`. "
+            f"Received player data incompatible, server response: `{msg}`. "
             f"This is most likely a missmatch in plugin and library version. This library is version `{version.for_endusers()}`."
         ) from e
     return player
@@ -217,7 +234,8 @@ def send_to_chat(message: str):
         message: The message you want to send
     """
     command = _build_command("postChat", message)
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
 
 
 def get_chat() -> list[Message]:
@@ -228,8 +246,9 @@ def get_chat() -> list[Message]:
     """
     command = _build_command("pollChat")
 
-    _send_command(command)
-    data = _receive()
+    with CONNECTION_LOCK:
+        _send_command(command)
+        data = _receive()
 
     messages_str = _bytes_to_text(data)
 
@@ -280,7 +299,8 @@ def show_title(
         seconds_to_ticks(display_time),
         seconds_to_ticks(fade_out_time),
     )
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
 
 
 def send_command(command: str):
@@ -293,7 +313,8 @@ def send_command(command: str):
     if command.startswith("/"):
         print("Warning: You entered a '/' at the beginning of the command. This is probably not necessary!")
     command = _build_command("chatCommand", command)
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
 
 
 def spawn_entity(
@@ -319,8 +340,9 @@ def spawn_entity(
 
     command = _build_command("spawnEntity", x, y, z, dimension.value, entity.value)
     print(command)
-    _send_command(command)
-    data = _receive()
+    with CONNECTION_LOCK:
+        _send_command(command)
+        data = _receive()
     entity = Entity.from_api_format(_bytes_to_text(data))
     return entity
 
@@ -365,7 +387,8 @@ def give_item(
         args.append("unbreakable")
 
     command = _build_command(*args)
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
 
     return get_inventory(player)
 
@@ -379,8 +402,9 @@ def get_inventory(player: Player) -> Inventory:
     Returns:
         You get an inventory object (like a dict) back"""
     command = _build_command("getInv", player.id)
-    _send_command(command)
-    data = _receive()
+    with CONNECTION_LOCK:
+        _send_command(command)
+        data = _receive()
 
     # example for (simple) received data:
     # (index,name;optional;infos:amount)
@@ -436,7 +460,8 @@ def set_player_position(
         args.append(f"rotation:{rotation}")
 
     command = _build_command(*args)
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
 
     return get_player(index=player.id)
 
@@ -455,7 +480,8 @@ def set_player_velocity(player: Player, direction: DirectionCollection, value: f
 
     """
     command = _build_command("setPlayerVelocity", direction.value, player.id, value)
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
     return get_player(index=player.id)
 
 
@@ -528,7 +554,8 @@ def set_player_xp_progress(player: Player, value: float) -> Player:
 def _set_player_property(type: str, player: Player, value: float):
     """internal function for changing health, hunger and xp"""
     command = _build_command("setPlayerStat", type, player.id, value)
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
 
 
 def set_entity_name(entity: Entity, name: str) -> Entity:
@@ -541,7 +568,8 @@ def set_entity_name(entity: Entity, name: str) -> Entity:
         An updated version of the entity (state after the change)
     """
     command = _build_command("editEntity", entity.id, f"name:{name}")
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
     return get_entity(entity)
 
 
@@ -559,7 +587,8 @@ def set_entity_position(entity: Entity, x: float, y: float, z: float, dimension:
         An updated version of the entity (state after the change)
     """
     command = _build_command("editEntity", entity.id, f"position:{x};{y};{z};{dimension.value}")
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
     return get_entity(entity)
 
 
@@ -575,7 +604,8 @@ def set_entity_ai(entity: Entity, status: bool) -> Entity:
         An updated version of the entity (state after the change)
     """
     command = _build_command("editEntity", entity.id, f"ai:{status}")
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
     return get_entity(entity)
 
 
@@ -588,14 +618,16 @@ def set_entity_health(entity: Entity, health: float) -> Entity:
         health: How many health points the entity should have (0=dead).
     """
     command = _build_command("editEntity", entity.id, f"health:{health}")
-    _send_command(command)
+    with CONNECTION_LOCK:
+        _send_command(command)
     return get_entity(entity)
 
 
 def _validate_id(id: str, type: Literal["MATERIAL", "ENTITY"]):
     """only for internal use"""
     command = _build_command("validate", type, id)
-    _send_command(command)
-    data = _receive()
+    with CONNECTION_LOCK:
+        _send_command(command)
+        data = _receive()
 
     return _bytes_to_text(data)

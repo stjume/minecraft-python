@@ -5,7 +5,10 @@ This extension is not held to the same rigorous standards as the core library.
 It may introduce breaking changes even in minor updates.
 """
 
+import queue
+import threading
 import time
+import traceback
 from typing import Callable
 from typing import Literal
 
@@ -14,6 +17,7 @@ from st_minecraft.en import Material
 from st_minecraft.en import MaterialCollection
 from st_minecraft.en import Player
 from st_minecraft.en import boss_bar
+from st_minecraft.en import get_all_players
 from st_minecraft.en import get_block
 from st_minecraft.en import send_to_chat
 from st_minecraft.en import set_block
@@ -128,6 +132,69 @@ def countdown_boss_bar(
         boss_bar.delete_bar(bar)
 
     return bar
+
+
+def start_for_all_players(
+    game: Callable[[Player, int], None],
+    on_thread_death: Literal["exit_program", "stop_thread", "restart_thread"] = "stop_thread",
+    restart_delay: float = 1,
+) -> None:
+    """
+    Run a function once per player that is online at the time of calling, each in its own (daemon) thread.
+    Blocks until all threads have finished. [AI generated]
+
+    Args:
+        game: function to run per player, called as game(player, player_index)
+        on_thread_death: what to do when the function raises an exception
+            "exit_program": re-raise the exception in the main thread, which ends the program
+            "stop_thread": print the error and end only this player's thread (default)
+            "restart_thread": print the error and restart the function for this player after restart_delay seconds.
+                If the player is no longer online, the thread ends instead.
+        restart_delay: seconds to wait before restarting a thread (default: 1)
+    """
+    fatal_errors: queue.Queue[Exception] = queue.Queue()
+
+    def run(player_name: str) -> None:
+        """Run the game for one player and handle its death according to on_thread_death."""
+        while True:
+            # fetch a fresh snapshot, the index may have shifted since the last (re)start
+            players = get_all_players()
+            index = next((i for i, p in enumerate(players) if p.name == player_name), None)
+            if index is None:
+                print(f"[{player_name}] player is not online anymore, ending thread")
+                return
+
+            try:
+                game(players[index], index)
+                return
+            except Exception as e:
+                if on_thread_death == "exit_program":
+                    fatal_errors.put(e)
+                    return
+                print(f"[{player_name}] thread died:")
+                traceback.print_exc()
+                if on_thread_death == "stop_thread":
+                    return
+                print(f"[{player_name}] restarting thread in {restart_delay} seconds")
+                wait(restart_delay)
+
+    threads = [threading.Thread(target=run, args=(p.name,), name=p.name, daemon=True) for p in get_all_players()]
+    if not threads:
+        print("no players online, nothing to start")
+        return
+    for t in threads:
+        t.start()
+
+    # poll instead of join() so the main thread stays responsive to errors and Ctrl+C
+    while any(t.is_alive() for t in threads):
+        try:
+            error = fatal_errors.get(timeout=0.1)
+        except queue.Empty:
+            continue
+        raise error
+    # a thread may have reported its error right before the loop condition was checked
+    if not fatal_errors.empty():
+        raise fatal_errors.get_nowait()
 
 
 if __name__ == "__main__":
