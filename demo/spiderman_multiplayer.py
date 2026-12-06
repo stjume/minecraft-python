@@ -132,4 +132,4 @@ def spiele(spieler: st.Spieler, spieler_index: int) -> None:
 
 
 # ein thread pro spieler:in, die beim start online ist.
-utils.starte_für_alle_spieler(spiele, bei_thread_tod="thread_neustarten")
+utils.starte_für_alle_spieler(spiele)

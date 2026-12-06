@@ -106,17 +106,9 @@ def countdown_boss_leiste(
     return boss_leiste.BossLeiste.von_englisch(b)
 
 
-_BEI_THREAD_TOD_ZU_ENGLISCH: dict[str, Literal["exit_program", "stop_thread", "restart_thread"]] = {
-    "programm_beenden": "exit_program",
-    "thread_beenden": "stop_thread",
-    "thread_neustarten": "restart_thread",
-}
-
-
 def starte_für_alle_spieler(
     spiel: Callable[[Spieler, int], None],
-    bei_thread_tod: Literal["programm_beenden", "thread_beenden", "thread_neustarten"] = "thread_neustarten",
-    neustart_verzögerung: float = 1,
+    bei_fehler_beenden: bool = False,
     neue_spieler_starten: bool = True,
     prüf_intervall: float = 1,
 ) -> None:
@@ -127,20 +119,17 @@ def starte_für_alle_spieler(
 
     Args:
         spiel: Funktion, die pro Spieler:in ausgeführt wird, aufgerufen als spiel(spieler, spieler_index)
-        bei_thread_tod: Was passieren soll, wenn die Funktion einen Fehler wirft
-            "programm_beenden": Der Fehler wird im Haupt-Thread erneut geworfen, das beendet das Programm
-            "thread_beenden": Der Fehler wird ausgegeben und nur der Thread dieser Spieler:in beendet (Standard)
-            "thread_neustarten": Der Fehler wird ausgegeben und die Funktion nach neustart_verzögerung Sekunden neu
-                gestartet. Ist die Spieler:in nicht mehr online, endet der Thread stattdessen.
-        neustart_verzögerung: Sekunden, die vor einem Neustart gewartet werden (Standard: 1)
-        neue_spieler_starten: Startet einen Thread für jede Spieler:in, die später beitritt, auch für Spieler:innen,
-            die erneut beitreten, nachdem ihr Thread beendet wurde (Standard: True)
+        bei_fehler_beenden: Wenn True, wird ein Fehler in spiel im Haupt-Thread erneut geworfen, das beendet das Programm.
+            Wenn False, wird der Fehler ausgegeben und, falls neue_spieler_starten True ist, das Spiel bei der nächsten
+            Prüfung neu gestartet, sofern die Spieler:in noch online ist (Standard: False)
+        neue_spieler_starten: Startet einen Thread für jede Spieler:in, die später (erneut) beitritt, und startet
+            abgestürzte Spiele neu. Ein normal beendetes Spiel startet erst wieder, wenn die Spieler:in erneut beitritt
+            (Standard: True)
         prüf_intervall: Sekunden zwischen zwei Prüfungen auf neue Spieler:innen (Standard: 1)
     """
     __st_minecraft_en_utils.start_for_all_players(
         lambda player, index: spiel(Spieler.von_englisch(player), index),
-        on_thread_death=_BEI_THREAD_TOD_ZU_ENGLISCH[bei_thread_tod],
-        restart_delay=neustart_verzögerung,
+        exit_on_error=bei_fehler_beenden,
         start_for_new_players=neue_spieler_starten,
         check_interval=prüf_intervall,
     )

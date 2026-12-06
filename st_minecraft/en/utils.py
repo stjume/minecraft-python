@@ -19,8 +19,8 @@ from st_minecraft.en import MaterialCollection
 from st_minecraft.en import Player
 from st_minecraft.en import boss_bar
 from st_minecraft.en import get_all_player_names
-from st_minecraft.en import get_all_players
 from st_minecraft.en import get_block
+from st_minecraft.en import get_player_by_name
 from st_minecraft.en import send_to_chat
 from st_minecraft.en import set_block
 from st_minecraft.en import wait
@@ -138,8 +138,7 @@ def countdown_boss_bar(
 
 def start_for_all_players(
     game: Callable[[Player, int], None],
-    on_thread_death: Literal["exit_program", "stop_thread", "restart_thread"] = "restart_thread",
-    restart_delay: float = 1,
+    exit_on_error: bool = False,
     start_for_new_players: bool = True,
     check_interval: float = 1,
 ) -> None:
@@ -150,58 +149,52 @@ def start_for_all_players(
 
     Args:
         game: function to run per player, called as game(player, player_index)
-        on_thread_death: what to do when the function raises an exception
-            "exit_program": re-raise the exception in the main thread, which ends the program
-            "stop_thread": print the error and end only this player's thread (default)
-            "restart_thread": print the error and restart the function for this player after restart_delay seconds.
-                If the player is no longer online, the thread ends instead.
-        restart_delay: seconds to wait before restarting a thread (default: 1)
-        start_for_new_players: start a thread for each player that joins later, also for players that rejoin after
-            their thread ended (default: True)
+        exit_on_error: if True, an exception in game is re-raised in the main thread, which ends the program.
+            If False, the error is printed and, if start_for_new_players is True, the game is restarted
+            at the next check if the player is still online (default: False)
+        start_for_new_players: start a thread for each player that joins later or rejoins, and restart crashed games.
+            A game that returns normally is only started again when the player rejoins (default: True)
         check_interval: seconds between two checks for new players (default: 1)
     """
     fatal_errors: queue.Queue[Exception] = queue.Queue()
+    # players whose game raised an exception, written by the player threads, cleaned up by the main thread
+    crashed: set[str] = set()
 
-    def run(player_name: str) -> None:
-        """Run the game for one player and handle its death according to on_thread_death."""
-        while True:
-            # fetch a fresh snapshot, the index may have shifted since the last (re)start
-            try:
-                players = get_all_players()
-            except NoDataError:
-                players = []
-            index = next((i for i, p in enumerate(players) if p.name == player_name), None)
-            if index is None:
-                print(f"[{player_name}] player is not online anymore, ending thread")
+    def run(player_name: str, index: int) -> None:
+        """Run the game for one player and report errors according to exit_on_error."""
+        try:
+            player = get_player_by_name(player_name)
+        except NoDataError:
+            print(f"[{player_name}] player is not online anymore, ending thread")
+            return
+
+        try:
+            game(player, index)
+        except Exception as e:
+            if exit_on_error:
+                fatal_errors.put(e)
                 return
+            print(f"[{player_name}] thread died:")
+            traceback.print_exc()
+            crashed.add(player_name)
 
-            try:
-                game(players[index], index)
-                return
-            except Exception as e:
-                if on_thread_death == "exit_program":
-                    fatal_errors.put(e)
-                    return
-                print(f"[{player_name}] thread died:")
-                traceback.print_exc()
-                if on_thread_death == "stop_thread":
-                    return
-                print(f"[{player_name}] restarting thread in {restart_delay} seconds")
-                wait(restart_delay)
-
-    # one thread per player name, an entry is kept as long as the player is online,
-    #  so a stopped thread is not restarted by the check for new players
+    # one thread per player name, an entry is kept as long as the player is online and the game did not crash,
+    #  so a finished game is not restarted by the check for new players
     threads: dict[str, threading.Thread] = {}
 
     def start_threads_for_new_players() -> None:
-        """Start a thread for each online player without one and forget players that left after their thread ended."""
-        online = set(get_all_player_names())
-        for name in [n for n, t in threads.items() if n not in online and not t.is_alive()]:
-            del threads[name]
-        for name in online - threads.keys():
-            print(f"[{name}] starting thread")
-            threads[name] = threading.Thread(target=run, args=(name,), name=name, daemon=True)
-            threads[name].start()
+        """Start a thread for each online player without one and forget players that left or crashed."""
+        # names are ordered by join order, so the position is the player index
+        online = get_all_player_names()
+        for name, t in list(threads.items()):
+            if not t.is_alive() and (name not in online or name in crashed):
+                del threads[name]
+                crashed.discard(name)
+        for index, name in enumerate(online):
+            if name not in threads:
+                print(f"[{name}] starting thread")
+                threads[name] = threading.Thread(target=run, args=(name, index), name=name, daemon=True)
+                threads[name].start()
 
     start_threads_for_new_players()
     if not threads:
