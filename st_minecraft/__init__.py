@@ -18,8 +18,8 @@ class VersionInfo(NamedTuple):
         return f"{self.major}.{self.minor}.{self.micro}"
 
 
-__version__ = "1.3.0"
-version = VersionInfo(major=1, minor=3, micro=0, releaselevel="final", serial=0)
+__version__ = "1.4.0"
+version = VersionInfo(major=1, minor=4, micro=0, releaselevel="final", serial=0)
 
 latest_supported_minecraft_version = VersionInfo(major=1, minor=21, micro=5, releaselevel="final", serial=0)
 
