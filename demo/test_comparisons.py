@@ -33,6 +33,9 @@ DISPLAY_NAME = "Ein Stein"
 ENTITY_ID = "entity-1"
 """Entity id used wherever the concrete value does not matter"""
 
+UNKNOWN_RAW_TYPE = "SOME_FUTURE_BLOCK"
+"""Raw type of a block the library does not know, its `type` is None then"""
+
 SENT_AT = datetime(2026, 10, 20, 12, 0, 0)
 LATER = datetime(2026, 10, 20, 12, 0, 1)
 
@@ -41,6 +44,11 @@ NOT_COMPARABLE: list[object] = [42, 3.14, [], {}, None]
 
 NOT_COMPARABLE_OR_STRING: list[object] = [*NOT_COMPARABLE, "Stein"]
 """Same as NOT_COMPARABLE, plus a string - only a message gives a string a meaning"""
+
+
+def raw_type_of(member: Enum | None) -> str:
+    """Name the plugin would have sent for the given member"""
+    return UNKNOWN_RAW_TYPE if member is None else member.value
 
 
 # --------------------------------------------------------------------------------------------------
@@ -132,7 +140,7 @@ class English:
         z: float = 0.0,
         dimension: Dimension = Dimension.World,
     ) -> BaseModel:
-        return en.Material(type=material, x=x, y=y, z=z, dimension=dimension)
+        return en.Material(type=material, raw_type=raw_type_of(material), x=x, y=y, z=z, dimension=dimension)
 
     def entity(
         self,
@@ -141,7 +149,7 @@ class English:
         name: str | None = None,
         x: float | None = None,
     ) -> BaseModel:
-        return en.Entity(type=species, id=entity_id, name=name, x=x)
+        return en.Entity(type=species, raw_type=raw_type_of(species), id=entity_id, name=name, x=x)
 
     def message(
         self,
@@ -215,7 +223,7 @@ class German:
         z: float = 0.0,
         dimension: Dimension = Dimension.World,
     ) -> BaseModel:
-        return de.Material(typ=material, x=x, y=y, z=z, dimension=dimension)
+        return de.Material(typ=material, roh_typ=raw_type_of(material), x=x, y=y, z=z, dimension=dimension)
 
     def entity(
         self,
@@ -224,7 +232,7 @@ class German:
         name: str | None = None,
         x: float | None = None,
     ) -> BaseModel:
-        return de.Entity(typ=species, id=entity_id, name=name, x=x)
+        return de.Entity(typ=species, roh_typ=raw_type_of(species), id=entity_id, name=name, x=x)
 
     def message(
         self,
