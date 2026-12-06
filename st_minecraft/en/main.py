@@ -143,7 +143,8 @@ def get_all_player_names() -> list[str]:
 
     data_str = _bytes_to_text(data)
 
-    return data_str.split(ARG_SEPARATOR)
+    # an empty server sends an empty string, which split() turns into [""]
+    return [name for name in data_str.split(ARG_SEPARATOR) if name]
 
 
 def get_all_players() -> list[Player]:
