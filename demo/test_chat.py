@@ -12,3 +12,5 @@ assert msgs[0] == "x"
 assert msgs[0] != "aaaa"
 
 assert len(msgs) == 2
+
+print(f"SUCCESS!")
