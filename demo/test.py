@@ -190,6 +190,7 @@ entity = st_minecraft.entity_ai_setzen(e, False)
 
 schaut_auf_block = MaterialSammlung.Redstone_Block
 mc.setze_block(spieler.x, spieler.y + 1, spieler.z + 3, schaut_auf_block)
+mc.setze_block(spieler.x, spieler.y + 2, spieler.z + 3, schaut_auf_block)
 
 
 spieler_looks_at = mc.hole_spieler()
@@ -208,6 +209,7 @@ assert spieler_looks_at.schaut_auf_block.roh_typ == schaut_auf_block.value
 
 mc.entity_leben_setzen(e, 0)
 mc.setze_block(spieler.x, spieler.y + 1, spieler.z + 3, MaterialSammlung.Luft)
+mc.setze_block(spieler.x, spieler.y + 2, spieler.z + 3, MaterialSammlung.Luft)
 mc.setze_block(spieler.x, gold_y, spieler.z, MaterialSammlung.Luft)
 
 """
