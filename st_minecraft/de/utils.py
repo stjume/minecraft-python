@@ -106,6 +106,38 @@ def countdown_boss_leiste(
     return boss_leiste.BossLeiste.von_englisch(b)
 
 
+_BEI_THREAD_TOD_ZU_ENGLISCH: dict[str, Literal["exit_program", "stop_thread", "restart_thread"]] = {
+    "programm_beenden": "exit_program",
+    "thread_beenden": "stop_thread",
+    "thread_neustarten": "restart_thread",
+}
+
+
+def starte_für_alle_spieler(
+    spiel: Callable[[Spieler, int], None],
+    bei_thread_tod: Literal["programm_beenden", "thread_beenden", "thread_neustarten"] = "thread_beenden",
+    neustart_verzögerung: float = 1,
+) -> None:
+    """
+    Führe eine Funktion einmal pro Spieler:in aus, die beim Aufruf online ist, jeweils in einem eigenen (Daemon-)Thread.
+    Blockiert, bis alle Threads beendet sind. [AI generated]
+
+    Args:
+        spiel: Funktion, die pro Spieler:in ausgeführt wird, aufgerufen als spiel(spieler, spieler_index)
+        bei_thread_tod: Was passieren soll, wenn die Funktion einen Fehler wirft
+            "programm_beenden": Der Fehler wird im Haupt-Thread erneut geworfen, das beendet das Programm
+            "thread_beenden": Der Fehler wird ausgegeben und nur der Thread dieser Spieler:in beendet (Standard)
+            "thread_neustarten": Der Fehler wird ausgegeben und die Funktion nach neustart_verzögerung Sekunden neu
+                gestartet. Ist die Spieler:in nicht mehr online, endet der Thread stattdessen.
+        neustart_verzögerung: Sekunden, die vor einem Neustart gewartet werden (Standard: 1)
+    """
+    __st_minecraft_en_utils.start_for_all_players(
+        lambda player, index: spiel(Spieler.von_englisch(player), index),
+        on_thread_death=_BEI_THREAD_TOD_ZU_ENGLISCH[bei_thread_tod],
+        restart_delay=neustart_verzögerung,
+    )
+
+
 if __name__ == "__main__":
     verbinden()
 
